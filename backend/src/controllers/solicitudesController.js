@@ -35,6 +35,10 @@ exports.create = async (req, res, next) => {
     const { equipoId, fechaRetiro, fechaDevolucion, motivo } = req.body;
     const usuarioId = req.user.id; // Lo sacamos del token!
 
+    const equipo = await Equipo.findByPk(equipoId);
+    if (!equipo) return res.status(404).json({ message: 'Equipo no encontrado' });
+    if (equipo.estado !== 'disponible') return res.status(400).json({ message: 'El equipo no está disponible' });
+
     // Usamos una transacción para asegurar que la solicitud y su historial se guarden juntos
     const result = await sequelize.transaction(async (t) => {
       const nuevaSolicitud = await Solicitud.create(
@@ -134,6 +138,55 @@ exports.rechazar = async (req, res, next) => {
     });
 
     res.json({ message: 'Solicitud rechazada', solicitud });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// Devolver una solicitud (Solo Admin/Encargado)
+exports.devolver = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const usuarioId = req.user.id;
+
+    const solicitud = await Solicitud.findByPk(id);
+    if (!solicitud) return res.status(404).json({ message: 'Solicitud no encontrada' });
+    if (solicitud.estado !== 'aprobada') return res.status(400).json({ message: 'Solo se pueden devolver solicitudes aprobadas' });
+
+    await sequelize.transaction(async (t) => {
+      solicitud.estado = 'devuelta';
+      await solicitud.save({ transaction: t });
+
+      await HistorialSolicitud.create(
+        { solicitudId: id, usuarioId, accion: 'devolucion', valorAnterior: 'aprobada', valorNuevo: 'devuelta' },
+        { transaction: t }
+      );
+      
+      const equipo = await Equipo.findByPk(solicitud.equipoId);
+      equipo.estado = 'disponible';
+      await equipo.save({ transaction: t });
+    });
+
+    res.json({ message: 'Solicitud devuelta', solicitud });
+  } catch (error) {
+    next(error);
+  }
+};// Obtener solicitud por ID
+exports.getById = async (req, res, next) => {
+  try {
+    const solicitud = await Solicitud.findByPk(req.params.id, {
+      include: [
+        { model: Equipo, as: 'equipo' },
+        { model: Usuario, as: 'usuario' }
+      ]
+    });
+    if (!solicitud) return res.status(404).json({ message: 'Solicitud no encontrada' });
+
+    if (req.user.rol === 'usuario' && solicitud.usuarioId !== req.user.id) {
+      return res.status(403).json({ message: 'No puedes ver esta solicitud' });
+    }
+
+    res.json(solicitud);
   } catch (error) {
     next(error);
   }

@@ -14,12 +14,12 @@ router.get('/', solicitudesController.getAll);
 router.post('/', validarSolicitud, solicitudesController.create);
 
 // router.get('/resumen', solicitudesController.getResumen); // Debe ir antes de /:id
-// router.get('/:id', solicitudesController.getById);
+router.get('/:id', solicitudesController.getById);
 // router.get('/:id/historial', solicitudesController.getHistorial);
 // router.put('/:id', solicitudesController.update);
 router.patch('/:id/cancelar', solicitudesController.cancelar);
 router.patch('/:id/aprobar', roleMiddleware('admin', 'encargado'), solicitudesController.aprobar);
 router.patch('/:id/rechazar', roleMiddleware('admin', 'encargado'), solicitudesController.rechazar);
-// router.patch('/:id/devolver', solicitudesController.devolver);
+router.patch('/:id/devolver', roleMiddleware('admin', 'encargado'), solicitudesController.devolver);
 
 module.exports = router;
