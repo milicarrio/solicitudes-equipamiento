@@ -1,10 +1,10 @@
 const express = require('express');
 const router = express.Router();
 
-// TODO: Importar equiposController cuando esté creado
-// const equiposController = require('../controllers/equiposController');
+const equiposController = require('../controllers/equiposController');
+const authMiddleware = require('../middlewares/authMiddleware');
 
 // Rutas de equipos
-// router.get('/', equiposController.getAll);
+router.get('/', authMiddleware, equiposController.getAll);
 
 module.exports = router;
