@@ -29,6 +29,85 @@ exports.getAll = async (req, res, next) => {
   }
 };
 
+// Resumen para panel admin (conteo de solicitudes por estado)
+exports.getResumen = async (req, res, next) => {
+  try {
+    const resumen = await Solicitud.findAll({
+      attributes: ['estado', [sequelize.fn('COUNT', sequelize.col('id')), 'total']],
+      group: ['estado']
+    });
+    res.json(resumen);
+  } catch (error) {
+    next(error);
+  }
+};
+
+// Obtener detalle de una solicitud por su ID
+exports.getById = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const solicitud = await Solicitud.findByPk(id, {
+      include: [
+        { model: Equipo, as: 'equipo', attributes: ['nombre', 'codigoInventario', 'ubicacion'] },
+        { model: Usuario, as: 'usuario', attributes: ['nombre', 'email'] }
+      ]
+    });
+
+    if (!solicitud) return res.status(404).json({ message: 'Solicitud no encontrada' });
+    if (req.user.rol === 'usuario' && solicitud.usuarioId !== req.user.id) {
+      return res.status(403).json({ message: 'No tienes permiso para ver esta solicitud' });
+    }
+
+    res.json(solicitud);
+  } catch (error) {
+    next(error);
+  }
+};
+
+// Obtener el historial de cambios de una solicitud
+exports.getHistorial = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const historial = await HistorialSolicitud.findAll({
+      where: { solicitudId: id },
+      order: [['fechaHora', 'DESC']],
+      include: [{ model: Usuario, as: 'usuario', attributes: ['nombre', 'rol'] }]
+    });
+    res.json(historial);
+  } catch (error) {
+    next(error);
+  }
+};
+
+// Editar una solicitud (solo si está pendiente)
+exports.update = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const { fechaRetiro, fechaDevolucion, motivo } = req.body;
+    
+    const solicitud = await Solicitud.findByPk(id);
+    if (!solicitud) return res.status(404).json({ message: 'Solicitud no encontrada' });
+    if (solicitud.usuarioId !== req.user.id && req.user.rol === 'usuario') return res.status(403).json({ message: 'No puedes editar esto' });
+    if (solicitud.estado !== 'pendiente') return res.status(400).json({ message: 'Solo se pueden editar solicitudes pendientes' });
+
+    await sequelize.transaction(async (t) => {
+      solicitud.fechaRetiro = fechaRetiro || solicitud.fechaRetiro;
+      solicitud.fechaDevolucion = fechaDevolucion || solicitud.fechaDevolucion;
+      solicitud.motivo = motivo || solicitud.motivo;
+      await solicitud.save({ transaction: t });
+
+      await HistorialSolicitud.create(
+        { solicitudId: id, usuarioId: req.user.id, accion: 'edicion', valorAnterior: 'N/A', valorNuevo: 'Datos actualizados' },
+        { transaction: t }
+      );
+    });
+
+    res.json({ message: 'Solicitud actualizada', solicitud });
+  } catch (error) {
+    next(error);
+  }
+};
+
 // Crear una nueva solicitud
 exports.create = async (req, res, next) => {
   try {
@@ -143,7 +222,11 @@ exports.rechazar = async (req, res, next) => {
   }
 };
 
+<<<<<<< HEAD
 // Devolver una solicitud (Solo Admin/Encargado)
+=======
+// Devolver un equipo (Solo Admin/Encargado)
+>>>>>>> 3b119b89ebd1d6bde30445853e7a25700d6ad63e
 exports.devolver = async (req, res, next) => {
   try {
     const { id } = req.params;
@@ -151,7 +234,11 @@ exports.devolver = async (req, res, next) => {
 
     const solicitud = await Solicitud.findByPk(id);
     if (!solicitud) return res.status(404).json({ message: 'Solicitud no encontrada' });
+<<<<<<< HEAD
     if (solicitud.estado !== 'aprobada') return res.status(400).json({ message: 'Solo se pueden devolver solicitudes aprobadas' });
+=======
+    if (solicitud.estado !== 'aprobada') return res.status(400).json({ message: 'Solo se pueden devolver equipos de solicitudes aprobadas' });
+>>>>>>> 3b119b89ebd1d6bde30445853e7a25700d6ad63e
 
     await sequelize.transaction(async (t) => {
       solicitud.estado = 'devuelta';
@@ -161,6 +248,7 @@ exports.devolver = async (req, res, next) => {
         { solicitudId: id, usuarioId, accion: 'devolucion', valorAnterior: 'aprobada', valorNuevo: 'devuelta' },
         { transaction: t }
       );
+<<<<<<< HEAD
       
       const equipo = await Equipo.findByPk(solicitud.equipoId);
       equipo.estado = 'disponible';
@@ -191,3 +279,12 @@ exports.getById = async (req, res, next) => {
     next(error);
   }
 };
+=======
+    });
+
+    res.json({ message: 'Equipo devuelto con éxito', solicitud });
+  } catch (error) {
+    next(error);
+  }
+};
+>>>>>>> 3b119b89ebd1d6bde30445853e7a25700d6ad63e
