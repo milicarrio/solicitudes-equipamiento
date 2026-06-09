@@ -138,3 +138,29 @@ exports.rechazar = async (req, res, next) => {
     next(error);
   }
 };
+
+// Devolver un equipo (Solo Admin/Encargado)
+exports.devolver = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const usuarioId = req.user.id;
+
+    const solicitud = await Solicitud.findByPk(id);
+    if (!solicitud) return res.status(404).json({ message: 'Solicitud no encontrada' });
+    if (solicitud.estado !== 'aprobada') return res.status(400).json({ message: 'Solo se pueden devolver equipos de solicitudes aprobadas' });
+
+    await sequelize.transaction(async (t) => {
+      solicitud.estado = 'devuelta';
+      await solicitud.save({ transaction: t });
+
+      await HistorialSolicitud.create(
+        { solicitudId: id, usuarioId, accion: 'devolucion', valorAnterior: 'aprobada', valorNuevo: 'devuelta' },
+        { transaction: t }
+      );
+    });
+
+    res.json({ message: 'Equipo devuelto con éxito', solicitud });
+  } catch (error) {
+    next(error);
+  }
+};

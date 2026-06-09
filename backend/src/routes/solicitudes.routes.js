@@ -20,6 +20,6 @@ router.post('/', validarSolicitud, solicitudesController.create);
 router.patch('/:id/cancelar', solicitudesController.cancelar);
 router.patch('/:id/aprobar', roleMiddleware('admin', 'encargado'), solicitudesController.aprobar);
 router.patch('/:id/rechazar', roleMiddleware('admin', 'encargado'), solicitudesController.rechazar);
-// router.patch('/:id/devolver', solicitudesController.devolver);
+router.patch('/:id/devolver', roleMiddleware('admin', 'encargado'), solicitudesController.devolver);
 
 module.exports = router;
