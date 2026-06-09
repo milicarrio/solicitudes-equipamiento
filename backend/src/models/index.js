@@ -1,16 +1,9 @@
-const { Sequelize } = require('sequelize');
-const path = require('path');
+const sequelize = require('../config/database');
 
-const sequelize = new Sequelize({
-  dialect: 'sqlite',
-  storage: path.join(__dirname, '../data/database.sqlite'),
-  logging: false,
-});
-
-const Usuario = require('./Usuario')(sequelize);
-const Equipo = require('./Equipo')(sequelize);
-const Solicitud = require('./Solicitud')(sequelize);
-const HistorialSolicitud = require('./HistorialSolicitud')(sequelize);
+const Usuario = require('./Usuario');
+const Equipo = require('./Equipo');
+const Solicitud = require('./Solicitud');
+const HistorialSolicitud = require('./HistorialSolicitud');
 
 // Solicitud pertenece a un equipo
 Solicitud.belongsTo(Equipo, { foreignKey: 'equipoId', as: 'equipo' });
