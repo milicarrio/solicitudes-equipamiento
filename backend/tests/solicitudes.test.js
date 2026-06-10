@@ -11,7 +11,7 @@ beforeAll(async () => {
   // Obtener un token para un usuario normal
   const resUser = await request(app)
     .post('/api/auth/login')
-    .send({ email: 'user1@test.com', password: '123456' });
+    .send({ email: 'usuario1@test.com', password: '123456' });
   tokenUsuario = resUser.body.token;
 
   // Obtener un token para un admin
@@ -33,7 +33,7 @@ describe('Pruebas de Solicitudes y Equipos', () => {
       .set('Authorization', `Bearer ${tokenUsuario}`);
 
     expect(res.status).toBe(200);
-    expect(Array.isArray(res.body)).toBe(true);
+    expect(Array.isArray(res.body.solicitudes)).toBe(true);
   });
 
   it('Debería obtener un detalle de una solicitud existente (200)', async () => {

@@ -67,7 +67,7 @@ const validarLogin = (req, res, next) => {
 const validarId = (req, res, next) => {
   const { id } = req.params;
 
-  if (!id || (isNaN(id) && id.trim() === '')) {
+  if (!id || isNaN(Number(id))) {
     return res.status(400).json({ error: 'ID inválido' });
   }
 
