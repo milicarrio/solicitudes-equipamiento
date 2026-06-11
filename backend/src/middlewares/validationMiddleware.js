@@ -67,8 +67,32 @@ const validarLogin = (req, res, next) => {
 const validarId = (req, res, next) => {
   const { id } = req.params;
 
-  if (!id || (isNaN(id) && id.trim() === '')) {
+  if (!id || isNaN(Number(id))) {
     return res.status(400).json({ error: 'ID inválido' });
+  }
+
+  next();
+};
+
+// Validación para EDITAR una solicitud (equipoId no requerido)
+const validarEdicionSolicitud = (req, res, next) => {
+  const { fechaRetiro, fechaDevolucion } = req.body;
+  const errores = [];
+
+  if (fechaRetiro && fechaDevolucion) {
+    const retiro = new Date(fechaRetiro);
+    const devolucion = new Date(fechaDevolucion);
+
+    if (isNaN(retiro.getTime())) errores.push('fechaRetiro no es una fecha válida');
+    if (isNaN(devolucion.getTime())) errores.push('fechaDevolucion no es una fecha válida');
+
+    if (!isNaN(retiro.getTime()) && !isNaN(devolucion.getTime()) && retiro >= devolucion) {
+      errores.push('fechaRetiro debe ser anterior a fechaDevolucion');
+    }
+  }
+
+  if (errores.length > 0) {
+    return res.status(400).json({ error: errores.join('. ') });
   }
 
   next();
@@ -76,6 +100,7 @@ const validarId = (req, res, next) => {
 
 module.exports = {
   validarSolicitud,
+  validarEdicionSolicitud,
   validarRegistro,
   validarLogin,
   validarId

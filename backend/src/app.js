@@ -15,6 +15,11 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
+// Ruta de bienvenida (raíz)
+app.get('/', (req, res) => {
+  res.send('<h1>🚀 API del TP Final funcionando correctamente</h1><p>Las rutas disponibles están en /api/...</p>');
+});
+
 // Rutas
 app.use('/api/auth', authRoutes);
 app.use('/api/equipos', equiposRoutes);
