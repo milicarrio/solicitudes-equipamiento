@@ -13,10 +13,10 @@ router.use(authMiddleware);
 router.get('/', solicitudesController.getAll);
 router.post('/', validarSolicitud, solicitudesController.create);
 
-router.get('/resumen', roleMiddleware('admin', 'encargado'), solicitudesController.getResumen); // Debe ir antes de /:id
+// router.get('/resumen', solicitudesController.getResumen); // Debe ir antes de /:id
 router.get('/:id', solicitudesController.getById);
-router.get('/:id/historial', solicitudesController.getHistorial);
-router.put('/:id', validarSolicitud, solicitudesController.update);
+// router.get('/:id/historial', solicitudesController.getHistorial);
+// router.put('/:id', solicitudesController.update);
 router.patch('/:id/cancelar', solicitudesController.cancelar);
 router.patch('/:id/aprobar', roleMiddleware('admin', 'encargado'), solicitudesController.aprobar);
 router.patch('/:id/rechazar', roleMiddleware('admin', 'encargado'), solicitudesController.rechazar);

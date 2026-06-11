@@ -114,6 +114,10 @@ exports.create = async (req, res, next) => {
     const { equipoId, fechaRetiro, fechaDevolucion, motivo } = req.body;
     const usuarioId = req.user.id; // Lo sacamos del token!
 
+    const equipo = await Equipo.findByPk(equipoId);
+    if (!equipo) return res.status(404).json({ message: 'Equipo no encontrado' });
+    if (equipo.estado !== 'disponible') return res.status(400).json({ message: 'El equipo no está disponible' });
+
     // Usamos una transacción para asegurar que la solicitud y su historial se guarden juntos
     const result = await sequelize.transaction(async (t) => {
       const nuevaSolicitud = await Solicitud.create(
@@ -218,7 +222,7 @@ exports.rechazar = async (req, res, next) => {
   }
 };
 
-// Devolver un equipo (Solo Admin/Encargado)
+// Devolver una solicitud (Solo Admin/Encargado)
 exports.devolver = async (req, res, next) => {
   try {
     const { id } = req.params;
@@ -226,7 +230,7 @@ exports.devolver = async (req, res, next) => {
 
     const solicitud = await Solicitud.findByPk(id);
     if (!solicitud) return res.status(404).json({ message: 'Solicitud no encontrada' });
-    if (solicitud.estado !== 'aprobada') return res.status(400).json({ message: 'Solo se pueden devolver equipos de solicitudes aprobadas' });
+    if (solicitud.estado !== 'aprobada') return res.status(400).json({ message: 'Solo se pueden devolver solicitudes aprobadas' });
 
     await sequelize.transaction(async (t) => {
       solicitud.estado = 'devuelta';
@@ -236,9 +240,13 @@ exports.devolver = async (req, res, next) => {
         { solicitudId: id, usuarioId, accion: 'devolucion', valorAnterior: 'aprobada', valorNuevo: 'devuelta' },
         { transaction: t }
       );
+      
+      const equipo = await Equipo.findByPk(solicitud.equipoId);
+      equipo.estado = 'disponible';
+      await equipo.save({ transaction: t });
     });
 
-    res.json({ message: 'Equipo devuelto con éxito', solicitud });
+    res.json({ message: 'Solicitud devuelta', solicitud });
   } catch (error) {
     next(error);
   }

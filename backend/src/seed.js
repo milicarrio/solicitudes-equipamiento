@@ -6,11 +6,15 @@ async function seed() {
     await sequelize.sync({ force: true });
     console.log('✅ Tablas creadas correctamente.');
 
-    // Crear usuarios de prueba (con contraseñas simuladas por ahora)
+    const bcrypt = require('bcryptjs');
+    const salt = await bcrypt.genSalt(10);
+    const passwordHash = await bcrypt.hash('123456', salt);
+
+    // Crear usuarios de prueba
     await Usuario.bulkCreate([
-      { nombre: 'Administrador', email: 'admin@test.com', passwordHash: '123456', rol: 'admin' },
-      { nombre: 'Encargado Laboratorio', email: 'encargado@test.com', passwordHash: '123456', rol: 'encargado' },
-      { nombre: 'Estudiante Normal', email: 'usuario@test.com', passwordHash: '123456', rol: 'usuario' }
+      { nombre: 'Administrador', email: 'admin@test.com', passwordHash, rol: 'admin' },
+      { nombre: 'Encargado Laboratorio', email: 'encargado@test.com', passwordHash, rol: 'encargado' },
+      { nombre: 'Estudiante Normal', email: 'usuario@test.com', passwordHash, rol: 'usuario' }
     ]);
     console.log('👤 Usuarios creados.');
 
