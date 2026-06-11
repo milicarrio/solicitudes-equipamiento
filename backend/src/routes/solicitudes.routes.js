@@ -4,7 +4,7 @@ const router = express.Router();
 const solicitudesController = require('../controllers/solicitudesController');
 const authMiddleware = require('../middlewares/authMiddleware');
 const roleMiddleware = require('../middlewares/roleMiddleware');
-const { validarSolicitud } = require('../middlewares/validationMiddleware');
+const { validarSolicitud, validarEdicionSolicitud, validarId } = require('../middlewares/validationMiddleware');
 
 // Rutas de solicitudes
 // Aplicamos authMiddleware a TODAS las rutas de solicitudes

@@ -12,8 +12,8 @@ async function setupTestDb() {
   await Usuario.bulkCreate([
     { id: 1, nombre: 'Admin', email: 'admin@test.com', passwordHash, rol: 'admin' },
     { id: 2, nombre: 'Encargado', email: 'encargado@test.com', passwordHash, rol: 'encargado' },
-    { id: 3, nombre: 'Usuario1', email: 'user1@test.com', passwordHash, rol: 'usuario' },
-    { id: 4, nombre: 'Usuario2', email: 'user2@test.com', passwordHash, rol: 'usuario' }
+    { id: 3, nombre: 'Usuario1', email: 'usuario1@test.com', passwordHash, rol: 'usuario' },
+    { id: 4, nombre: 'Usuario2', email: 'usuario2@test.com', passwordHash, rol: 'usuario' }
   ]);
 
   // 2. Crear equipos
