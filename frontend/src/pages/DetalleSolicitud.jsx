@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { getSolicitudById, getHistorialSolicitud, cancelarSolicitud } from '../services/solicitudesService';
+import { getSolicitudById, getHistorialSolicitud, cancelarSolicitud, aprobarSolicitud, rechazarSolicitud, devolverSolicitud } from '../services/solicitudesService';
 
 export default function DetalleSolicitud() {
   const { id } = useParams(); // Obtenemos el ID de la URL
@@ -11,6 +11,12 @@ export default function DetalleSolicitud() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [cancelando, setCancelando] = useState(false);
+  const [procesandoAdmin, setProcesandoAdmin] = useState(false);
+
+  // Verificamos si el usuario actual es admin o encargado (asumiendo que se guarda en localStorage tras el login)
+  const usuarioGuardado = localStorage.getItem('usuario');
+  const usuarioActual = usuarioGuardado ? JSON.parse(usuarioGuardado) : null;
+  const esAdmin = usuarioActual?.rol === 'admin' || usuarioActual?.rol === 'encargado';
 
   useEffect(() => {
     const fetchDatos = async () => {
@@ -53,12 +59,36 @@ export default function DetalleSolicitud() {
     }
   };
 
+  // Manejador genérico para acciones de administrador
+  const handleAccionAdmin = async (accion, funcService) => {
+    if (!window.confirm(`¿Estás seguro de que deseas ${accion} esta solicitud?`)) return;
+    
+    try {
+      setProcesandoAdmin(true);
+      await funcService(id);
+      
+      // Recargamos los datos tras la acción
+      const [solicitudData, historialData] = await Promise.all([
+        getSolicitudById(id),
+        getHistorialSolicitud(id)
+      ]);
+      setSolicitud(solicitudData);
+      setHistorial(historialData);
+    } catch (err) {
+      alert(err.response?.data?.message || `Error al ${accion} la solicitud`);
+    } finally {
+      setProcesandoAdmin(false);
+    }
+  };
+
   if (loading) return <p>Cargando detalle...</p>;
   if (error) return <p style={{ color: 'red' }}>{error}</p>;
   if (!solicitud) return <p>No se encontró la solicitud.</p>;
 
   const puedeCancelar = solicitud.estado === 'pendiente' || solicitud.estado === 'aprobada';
   const puedeEditar = solicitud.estado === 'pendiente';
+  const puedeAprobarORechazar = esAdmin && solicitud.estado === 'pendiente';
+  const puedeDevolver = esAdmin && solicitud.estado === 'aprobada';
 
   return (
     <div>
@@ -83,6 +113,25 @@ export default function DetalleSolicitud() {
         <button onClick={handleCancelar} disabled={cancelando} style={{ padding: '0.5rem 1rem', backgroundColor: 'red', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', marginBottom: '2rem' }}>
           {cancelando ? 'Cancelando...' : 'Cancelar Solicitud'}
         </button>
+      )}
+
+      {puedeAprobarORechazar && (
+        <div style={{ marginBottom: '2rem', display: 'flex', gap: '1rem' }}>
+          <button onClick={() => handleAccionAdmin('aprobar', aprobarSolicitud)} disabled={procesandoAdmin} style={{ padding: '0.5rem 1rem', backgroundColor: 'green', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>
+            {procesandoAdmin ? 'Procesando...' : 'Aprobar'}
+          </button>
+          <button onClick={() => handleAccionAdmin('rechazar', rechazarSolicitud)} disabled={procesandoAdmin} style={{ padding: '0.5rem 1rem', backgroundColor: 'orange', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>
+            {procesandoAdmin ? 'Procesando...' : 'Rechazar'}
+          </button>
+        </div>
+      )}
+
+      {puedeDevolver && (
+        <div style={{ marginBottom: '2rem' }}>
+          <button onClick={() => handleAccionAdmin('devolver', devolverSolicitud)} disabled={procesandoAdmin} style={{ padding: '0.5rem 1rem', backgroundColor: 'purple', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>
+            {procesandoAdmin ? 'Procesando...' : 'Registrar Devolución'}
+          </button>
+        </div>
       )}
 
       <h3>Historial de Cambios</h3>
