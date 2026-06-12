@@ -52,7 +52,8 @@ export default function Registro() {
       login(token, usuario)
       navigate('/solicitudes')
     } catch (err) {
-      setError(err.response?.data?.error || 'Error al registrarse')
+      console.error('Detalle del error al registrar:', err)
+      setError(err.response?.data?.error || err.response?.data?.message || err.message || 'Error al registrarse')
     } finally {
       setCargando(false)
     }

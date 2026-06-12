@@ -33,7 +33,11 @@ export default function FormularioSolicitud() {
       await crearSolicitud(formData)
       navigate('/solicitudes')
     } catch (err) {
+<<<<<<< HEAD
+      setError(err.response?.data?.error || err.response?.data?.message || 'Error al crear la solicitud');
+=======
       setError(err.response?.data?.message || 'Error al crear la solicitud')
+>>>>>>> d8ac2b4948c7634517f89d117062c8a0a6d7ec9c
     } finally {
       setLoading(false)
     }
