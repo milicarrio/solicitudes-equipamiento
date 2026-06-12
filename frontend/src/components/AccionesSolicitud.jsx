@@ -31,18 +31,18 @@ export default function AccionesSolicitud({ solicitud, onActualizar }) {
   if (esAdminOEncargado) {
     if (estado === 'pendiente') {
       botones.push(
-        <button key="aprobar" onClick={() => ejecutarAccion('aprobar')} disabled={cargando} style={btn('#28a745')}>
+        <button key="aprobar" onClick={() => ejecutarAccion('aprobar')} disabled={cargando} className="btn btn-success btn-sm">
           Aprobar
         </button>,
-        <button key="rechazar" onClick={() => ejecutarAccion('rechazar')} disabled={cargando} style={btn('#dc3545')}>
+        <button key="rechazar" onClick={() => ejecutarAccion('rechazar')} disabled={cargando} className="btn btn-outline-danger btn-sm">
           Rechazar
         </button>
       )
     }
     if (estado === 'aprobada') {
       botones.push(
-        <button key="devolver" onClick={() => ejecutarAccion('devolver')} disabled={cargando} style={btn('#17a2b8')}>
-          Devolver
+        <button key="devolver" onClick={() => ejecutarAccion('devolver')} disabled={cargando} className="btn btn-outline-secondary btn-sm">
+          Marcar como devuelta
         </button>
       )
     }
@@ -50,8 +50,8 @@ export default function AccionesSolicitud({ solicitud, onActualizar }) {
 
   if (esPropietario && (estado === 'pendiente' || estado === 'aprobada')) {
     botones.push(
-      <button key="cancelar" onClick={() => ejecutarAccion('cancelar')} disabled={cargando} style={btn('#6c757d')}>
-        Cancelar
+      <button key="cancelar" onClick={() => ejecutarAccion('cancelar')} disabled={cargando} className="btn btn-outline-danger btn-sm">
+        Cancelar solicitud
       </button>
     )
   }
@@ -59,23 +59,9 @@ export default function AccionesSolicitud({ solicitud, onActualizar }) {
   if (botones.length === 0) return null
 
   return (
-    <div style={{ marginTop: '1rem' }}>
-      <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-        {botones}
-      </div>
-      {error && <p style={{ color: 'red', marginTop: '0.5rem' }}>{error}</p>}
-    </div>
+    <>
+      {botones}
+      {error && <p className="error-text mb-0 align-self-center">{error}</p>}
+    </>
   )
-}
-
-function btn(color) {
-  return {
-    background: color,
-    color: '#fff',
-    border: 'none',
-    padding: '0.4rem 0.9rem',
-    borderRadius: '4px',
-    cursor: 'pointer',
-    fontWeight: 'bold',
-  }
 }

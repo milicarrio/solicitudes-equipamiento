@@ -1,7 +1,9 @@
 import api from './api'
 
-export async function getSolicitudes(filtros = {}) {
-  const { data } = await api.get('/solicitudes', { params: filtros })
+export async function getSolicitudes({ estado = '', page = 1, limit = 10 } = {}) {
+  const params = { page, limit }
+  if (estado) params.estado = estado
+  const { data } = await api.get('/solicitudes', { params })
   return data
 }
 
