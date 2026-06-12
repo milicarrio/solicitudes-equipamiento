@@ -1,144 +1,130 @@
-import { useEffect, useState, useCallback } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
-import { getSolicitudById, getHistorialSolicitud, cancelarSolicitud, aprobarSolicitud, rechazarSolicitud, devolverSolicitud } from '../services/solicitudesService';
-import AccionesSolicitud from '../components/AccionesSolicitud';
+import { useEffect, useState, useCallback } from 'react'
+import { useParams, Link } from 'react-router-dom'
+import { getSolicitudById, getHistorialSolicitud } from '../services/solicitudesService'
+import AccionesSolicitud from '../components/AccionesSolicitud'
 
 export default function DetalleSolicitud() {
-  const { id } = useParams();
-
-  const [solicitud, setSolicitud] = useState(null);
-  const [historial, setHistorial] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [cancelando, setCancelando] = useState(false);
-  const [procesandoAdmin, setProcesandoAdmin] = useState(false);
-
-  // Verificamos si el usuario actual es admin o encargado (asumiendo que se guarda en localStorage tras el login)
-  const usuarioGuardado = localStorage.getItem('usuario');
-  const usuarioActual = usuarioGuardado ? JSON.parse(usuarioGuardado) : null;
-  const esAdmin = usuarioActual?.rol === 'admin' || usuarioActual?.rol === 'encargado';
+  const { id } = useParams()
+  const [solicitud, setSolicitud] = useState(null)
+  const [historial, setHistorial] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
 
   const fetchDatos = useCallback(async () => {
     try {
-      setLoading(true);
+      setLoading(true)
       const [solicitudData, historialData] = await Promise.all([
         getSolicitudById(id),
         getHistorialSolicitud(id),
-      ]);
-      setSolicitud(solicitudData);
-      setHistorial(historialData);
+      ])
+      setSolicitud(solicitudData)
+      setHistorial(historialData)
     } catch (err) {
-      setError(err.response?.data?.message || 'Error al cargar el detalle de la solicitud');
+      setError(err.response?.data?.message || 'Error al cargar la solicitud')
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
-  }, [id]);
+  }, [id])
 
-  useEffect(() => {
-    fetchDatos();
-  }, [fetchDatos]);
+  useEffect(() => { fetchDatos() }, [fetchDatos])
 
-  // Manejador genérico para acciones de administrador
-  const handleAccionAdmin = async (accion, funcService) => {
-    if (!window.confirm(`¿Estás seguro de que deseas ${accion} esta solicitud?`)) return;
-    
-    try {
-      setProcesandoAdmin(true);
-      await funcService(id);
-      
-      // Recargamos los datos tras la acción
-      const [solicitudData, historialData] = await Promise.all([
-        getSolicitudById(id),
-        getHistorialSolicitud(id)
-      ]);
-      setSolicitud(solicitudData);
-      setHistorial(historialData);
-    } catch (err) {
-      alert(err.response?.data?.message || `Error al ${accion} la solicitud`);
-    } finally {
-      setProcesandoAdmin(false);
-    }
-  };
+  if (loading) return <main className="main-content"><div className="page-container"><p className="loading-text">Cargando detalle...</p></div></main>
+  if (error) return <main className="main-content"><div className="page-container"><div className="alert alert-danger">{error}</div></div></main>
+  if (!solicitud) return null
 
-  if (loading) return <p>Cargando detalle...</p>;
-  if (error) return <p style={{ color: 'red' }}>{error}</p>;
-  if (!solicitud) return <p>No se encontró la solicitud.</p>;
+  const puedeEditar = solicitud.estado === 'pendiente'
 
-  const puedeEditar = solicitud.estado === 'pendiente';
-  const puedeAprobarORechazar = esAdmin && solicitud.estado === 'pendiente';
-  const puedeDevolver = esAdmin && solicitud.estado === 'aprobada';
+  function parseEstado(valor) {
+    try { return JSON.parse(valor)?.estado ?? valor } catch { return valor }
+  }
 
   return (
-    <div style={{ padding: '1.5rem', maxWidth: '800px', margin: '0 auto' }}>
-      <Link to="/solicitudes" style={{ marginBottom: '1rem', display: 'inline-block' }}>&larr; Volver al listado</Link>
+    <main className="main-content">
+      <div className="page-container">
+        <div className="page-header">
+          <div>
+            <Link to="/solicitudes" className="text-muted small d-block mb-1">← Volver al listado</Link>
+            <h1>Solicitud #{solicitud.id}</h1>
+          </div>
+          <span className={`badge-estado badge-${solicitud.estado}`}>{solicitud.estado}</span>
+        </div>
 
-      <h2>Detalle de Solicitud #{solicitud.id}</h2>
-      <div style={{ border: '1px solid #ccc', padding: '1rem', marginBottom: '1rem', borderRadius: '5px' }}>
-        <p><strong>Equipo:</strong> {solicitud.equipo?.nombre} (Inventario: {solicitud.equipo?.codigoInventario})</p>
-        <p><strong>Estado:</strong> <span style={{ fontWeight: 'bold', textTransform: 'uppercase' }}>{solicitud.estado}</span></p>
-        <p><strong>Fecha Retiro:</strong> {solicitud.fechaRetiro}</p>
-        <p><strong>Fecha Devolución:</strong> {solicitud.fechaDevolucion}</p>
-        <p><strong>Motivo:</strong> {solicitud.motivo}</p>
+        <div className="detail-card mb-3">
+          <div className="row g-3">
+            <div className="col-md-6">
+              <div className="detail-field">
+                <span className="detail-label">Equipo</span>
+                <span className="detail-value">{solicitud.equipo?.nombre ?? '—'}</span>
+              </div>
+            </div>
+            <div className="col-md-6">
+              <div className="detail-field">
+                <span className="detail-label">Código inventario</span>
+                <span className="detail-value">{solicitud.equipo?.codigoInventario ?? '—'}</span>
+              </div>
+            </div>
+            <div className="col-md-6">
+              <div className="detail-field">
+                <span className="detail-label">Fecha de retiro</span>
+                <span className="detail-value">{solicitud.fechaRetiro}</span>
+              </div>
+            </div>
+            <div className="col-md-6">
+              <div className="detail-field">
+                <span className="detail-label">Fecha de devolución</span>
+                <span className="detail-value">{solicitud.fechaDevolucion}</span>
+              </div>
+            </div>
+            <div className="col-12">
+              <div className="detail-field mb-0">
+                <span className="detail-label">Motivo</span>
+                <span className="detail-value">{solicitud.motivo}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="action-bar">
+          {puedeEditar && (
+            <Link to={`/solicitudes/${solicitud.id}/editar`} className="btn btn-primary btn-sm">
+              Editar
+            </Link>
+          )}
+          <AccionesSolicitud solicitud={solicitud} onActualizar={fetchDatos} />
+        </div>
+
+        <h2 className="mt-4 mb-3">Historial</h2>
+        {historial.length === 0 ? (
+          <div className="empty-state"><p>No hay historial registrado.</p></div>
+        ) : (
+          <div className="card">
+            <table className="table mb-0">
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Usuario</th>
+                  <th>Acción</th>
+                  <th>Estado nuevo</th>
+                </tr>
+              </thead>
+              <tbody>
+                {historial.map((item) => (
+                  <tr key={item.id}>
+                    <td>{new Date(item.fechaHora).toLocaleString()}</td>
+                    <td>{item.usuario?.nombre ?? '—'}</td>
+                    <td className="text-capitalize">{item.accion}</td>
+                    <td>
+                      <span className={`badge-estado badge-${parseEstado(item.valorNuevo)}`}>
+                        {parseEstado(item.valorNuevo)}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
-
-      {puedeEditar && (
-        <Link
-          to={`/solicitudes/${solicitud.id}/editar`}
-          style={{ display: 'inline-block', padding: '0.5rem 1rem', backgroundColor: '#007BFF', color: 'white', textDecoration: 'none', borderRadius: '4px', marginBottom: '1rem' }}
-        >
-          Editar Solicitud
-        </Link>
-      )}
-
-      <AccionesSolicitud solicitud={solicitud} onActualizar={fetchDatos} />
-
-      {puedeAprobarORechazar && (
-        <div style={{ marginBottom: '2rem', display: 'flex', gap: '1rem' }}>
-          <button onClick={() => handleAccionAdmin('aprobar', aprobarSolicitud)} disabled={procesandoAdmin} style={{ padding: '0.5rem 1rem', backgroundColor: 'green', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>
-            {procesandoAdmin ? 'Procesando...' : 'Aprobar'}
-          </button>
-          <button onClick={() => handleAccionAdmin('rechazar', rechazarSolicitud)} disabled={procesandoAdmin} style={{ padding: '0.5rem 1rem', backgroundColor: 'orange', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>
-            {procesandoAdmin ? 'Procesando...' : 'Rechazar'}
-          </button>
-        </div>
-      )}
-
-      {puedeDevolver && (
-        <div style={{ marginBottom: '2rem' }}>
-          <button onClick={() => handleAccionAdmin('devolver', devolverSolicitud)} disabled={procesandoAdmin} style={{ padding: '0.5rem 1rem', backgroundColor: 'purple', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>
-            {procesandoAdmin ? 'Procesando...' : 'Registrar Devolución'}
-          </button>
-        </div>
-      )}
-
-      <h3 style={{ marginTop: '2rem' }}>Historial de Cambios</h3>
-      {historial.length === 0 ? <p>No hay historial registrado.</p> : (
-        <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: '1rem' }}>
-          <thead>
-            <tr>
-              <th style={th}>Fecha</th>
-              <th style={th}>Usuario</th>
-              <th style={th}>Acción</th>
-              <th style={th}>Estado Nuevo</th>
-            </tr>
-          </thead>
-          <tbody>
-            {historial.map((item) => (
-              <tr key={item.id}>
-                <td style={td}>{new Date(item.fechaHora).toLocaleString()}</td>
-                <td style={td}>{item.usuario?.nombre}</td>
-                <td style={{ ...td, textTransform: 'capitalize' }}>{item.accion}</td>
-                <td style={{ ...td, textTransform: 'capitalize' }}>
-                  {(() => { try { return JSON.parse(item.valorNuevo)?.estado } catch { return item.valorNuevo } })()}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-    </div>
-  );
+    </main>
+  )
 }
-
-const th = { border: '1px solid #ddd', padding: '8px', textAlign: 'left' }
-const td = { border: '1px solid #ddd', padding: '8px' }

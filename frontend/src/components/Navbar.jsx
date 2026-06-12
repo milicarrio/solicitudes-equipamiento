@@ -1,4 +1,4 @@
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 
 export default function Navbar() {
@@ -15,19 +15,56 @@ export default function Navbar() {
   const esAdminOEncargado = usuario.rol === 'admin' || usuario.rol === 'encargado'
 
   return (
-    <nav style={{ background: '#333', color: '#fff', padding: '0.75rem 1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-      <div style={{ display: 'flex', gap: '1.5rem', alignItems: 'center' }}>
-        <Link to="/solicitudes" style={linkStyle}>Solicitudes</Link>
-        <Link to="/equipos" style={linkStyle}>Equipos</Link>
-        {esAdminOEncargado && <Link to="/admin" style={linkStyle}>Panel Admin</Link>}
-      </div>
-      <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
-        <span style={{ fontSize: '0.9rem' }}>{usuario.nombre} ({usuario.rol})</span>
-        <button onClick={handleLogout} style={btnStyle}>Cerrar sesión</button>
+    <nav className="navbar navbar-expand-md">
+      <div className="container-fluid px-4">
+        <Link to="/solicitudes" className="navbar-brand">
+          Gestión de Equipos
+        </Link>
+
+        <button
+          className="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navMenu"
+          aria-controls="navMenu"
+          aria-expanded="false"
+          aria-label="Toggle navigation"
+        >
+          <span className="navbar-toggler-icon" />
+        </button>
+
+        <div className="collapse navbar-collapse" id="navMenu">
+          <ul className="navbar-nav me-auto gap-1">
+            <li className="nav-item">
+              <NavLink to="/solicitudes" className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>
+                Solicitudes
+              </NavLink>
+            </li>
+            <li className="nav-item">
+              <NavLink to="/equipos" className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>
+                Equipos
+              </NavLink>
+            </li>
+            {esAdminOEncargado && (
+              <li className="nav-item">
+                <NavLink to="/admin" className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>
+                  Panel Admin
+                </NavLink>
+              </li>
+            )}
+          </ul>
+
+          <div className="d-flex align-items-center gap-3">
+            <span className="navbar-user-name d-none d-md-inline">
+              {usuario.nombre}
+              <span className={`badge-rol badge-rol-${usuario.rol} ms-2`}>{usuario.rol}</span>
+            </span>
+            <button className="btn btn-outline-secondary btn-sm" onClick={handleLogout}>
+              Cerrar sesión
+            </button>
+          </div>
+        </div>
       </div>
     </nav>
   )
 }
-
-const linkStyle = { color: '#fff', textDecoration: 'none', fontWeight: '500' }
-const btnStyle = { background: '#dc3545', color: '#fff', border: 'none', padding: '0.35rem 0.8rem', borderRadius: '4px', cursor: 'pointer' }

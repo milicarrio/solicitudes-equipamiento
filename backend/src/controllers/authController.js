@@ -6,11 +6,19 @@ const config = require('../config/config');
 // Controlador para registrar un nuevo usuario
 exports.register = async (req, res, next) => {
   try {
-    const { nombre, email, password } = req.body;
+    const { nombre, email, password, confirmarPassword } = req.body;
 
     // Validar que vengan todos los campos
-    if (!nombre || !email || !password) {
+    if (!nombre || !email || !password || !confirmarPassword) {
       return res.status(400).json({ error: 'Todos los campos son obligatorios' });
+    }
+
+    if (password !== confirmarPassword) {
+      return res.status(400).json({ error: 'Las contraseñas no coinciden' });
+    }
+
+    if (password.length < 6) {
+      return res.status(400).json({ error: 'La contraseña debe tener al menos 6 caracteres' });
     }
 
     // Verificar si el usuario ya existe
