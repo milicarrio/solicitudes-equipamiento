@@ -10,13 +10,13 @@ exports.register = async (req, res, next) => {
 
     // Validar que vengan todos los campos
     if (!nombre || !email || !password) {
-      return res.status(400).json({ message: 'Todos los campos son obligatorios' });
+      return res.status(400).json({ error: 'Todos los campos son obligatorios' });
     }
 
     // Verificar si el usuario ya existe
     const existeUsuario = await Usuario.findOne({ where: { email } });
     if (existeUsuario) {
-      return res.status(400).json({ message: 'El email ya está registrado' });
+      return res.status(400).json({ error: 'El email ya está registrado' });
     }
 
     // Encriptar la contraseña
@@ -47,13 +47,13 @@ exports.login = async (req, res, next) => {
     // Buscar al usuario
     const usuario = await Usuario.findOne({ where: { email } });
     if (!usuario) {
-      return res.status(401).json({ message: 'Credenciales inválidas' });
+      return res.status(401).json({ error: 'Credenciales inválidas' });
     }
 
     // Verificar contraseña
     const passwordValida = await bcrypt.compare(password, usuario.passwordHash);
     if (!passwordValida) {
-      return res.status(401).json({ message: 'Credenciales inválidas' });
+      return res.status(401).json({ error: 'Credenciales inválidas' });
     }
 
     // Generar Token JWT
