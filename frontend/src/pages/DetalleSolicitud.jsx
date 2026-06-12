@@ -20,11 +20,7 @@ export default function DetalleSolicitud() {
       setSolicitud(solicitudData)
       setHistorial(historialData)
     } catch (err) {
-<<<<<<< HEAD
-      setError(err.response?.data?.error || err.response?.data?.message || 'Error al cargar el detalle de la solicitud');
-=======
-      setError(err.response?.data?.message || 'Error al cargar la solicitud')
->>>>>>> d8ac2b4948c7634517f89d117062c8a0a6d7ec9c
+      setError(err.response?.data?.error || err.response?.data?.message || 'Error al cargar el detalle de la solicitud')
     } finally {
       setLoading(false)
     }
@@ -32,33 +28,9 @@ export default function DetalleSolicitud() {
 
   useEffect(() => { fetchDatos() }, [fetchDatos])
 
-<<<<<<< HEAD
-  // Manejador genérico para acciones de administrador
-  const handleAccionAdmin = async (accion, funcService) => {
-    if (!window.confirm(`¿Estás seguro de que deseas ${accion} esta solicitud?`)) return;
-    
-    try {
-      setProcesandoAdmin(true);
-      await funcService(id);
-      
-      // Recargamos los datos tras la acción
-      const [solicitudData, historialData] = await Promise.all([
-        getSolicitudById(id),
-        getHistorialSolicitud(id)
-      ]);
-      setSolicitud(solicitudData);
-      setHistorial(historialData);
-    } catch (err) {
-      alert(err.response?.data?.error || err.response?.data?.message || `Error al ${accion} la solicitud`);
-    } finally {
-      setProcesandoAdmin(false);
-    }
-  };
-=======
   if (loading) return <main className="main-content"><div className="page-container"><p className="loading-text">Cargando detalle...</p></div></main>
   if (error) return <main className="main-content"><div className="page-container"><div className="alert alert-danger">{error}</div></div></main>
   if (!solicitud) return null
->>>>>>> d8ac2b4948c7634517f89d117062c8a0a6d7ec9c
 
   const puedeEditar = solicitud.estado === 'pendiente'
 

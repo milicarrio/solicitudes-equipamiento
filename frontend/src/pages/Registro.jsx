@@ -43,11 +43,11 @@ export default function Registro() {
   const [mostrarPassword, setMostrarPassword] = useState(false)
   const [mostrarConfirmar, setMostrarConfirmar] = useState(false)
 
-  async function onSubmit({ confirmarPassword: _, ...datos }) {
+  async function onSubmit(datos) {
     setError(null)
     setCargando(true)
     try {
-      await registrar({ nombre: datos.nombre, email: datos.email, password: datos.password })
+      await registrar({ nombre: datos.nombre, email: datos.email, password: datos.password, confirmarPassword: datos.confirmarPassword })
       const { token, usuario } = await loginService(datos.email, datos.password)
       login(token, usuario)
       navigate('/solicitudes')
