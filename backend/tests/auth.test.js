@@ -27,7 +27,7 @@ describe('Pruebas de Autenticación', () => {
       .send({ email: 'admin@test.com', password: 'wrongpassword' });
 
     expect(res.status).toBe(401);
-    expect(res.body).toHaveProperty('message', 'Credenciales inválidas');
+    expect(res.body).toHaveProperty('error', 'Credenciales inválidas');
   });
 
   it('Debería devolver 401 al intentar acceder a una ruta protegida sin JWT', async () => {
