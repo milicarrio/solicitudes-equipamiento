@@ -28,7 +28,7 @@ export default function DetalleSolicitud() {
       setSolicitud(solicitudData);
       setHistorial(historialData);
     } catch (err) {
-      setError(err.response?.data?.message || 'Error al cargar el detalle de la solicitud');
+      setError(err.response?.data?.error || err.response?.data?.message || 'Error al cargar el detalle de la solicitud');
     } finally {
       setLoading(false);
     }
@@ -54,7 +54,7 @@ export default function DetalleSolicitud() {
       setSolicitud(solicitudData);
       setHistorial(historialData);
     } catch (err) {
-      alert(err.response?.data?.message || `Error al ${accion} la solicitud`);
+      alert(err.response?.data?.error || err.response?.data?.message || `Error al ${accion} la solicitud`);
     } finally {
       setProcesandoAdmin(false);
     }
