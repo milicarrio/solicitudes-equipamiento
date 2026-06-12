@@ -7,6 +7,7 @@ import Registro from './pages/Registro'
 import ListaSolicitudes from './pages/ListaSolicitudes'
 import DetalleSolicitud from './pages/DetalleSolicitud'
 import FormularioSolicitud from './pages/FormularioSolicitud'
+import EditarSolicitud from './pages/EditarSolicitud'
 import ListaEquipos from './pages/ListaEquipos'
 import PanelAdmin from './pages/PanelAdmin'
 import NotFound from './pages/NotFound'
@@ -49,7 +50,7 @@ export default function App() {
             path="/solicitudes/:id/editar"
             element={
               <ProtectedRoute>
-                <FormularioSolicitud />
+                <EditarSolicitud />
               </ProtectedRoute>
             }
           />
