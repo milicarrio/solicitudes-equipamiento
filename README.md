@@ -1,13 +1,13 @@
-# TP Final DDS 2026 - Curso 3K3
+# TP Final DDS 2026 - Curso 3K3B
 
 Aplicación full stack para control de solicitudes de equipamiento.
 
 ## Integrantes
 | Nombre | Legajo | Responsabilidad principal |
 |---|---|---|
-| Carrio, Milagros Antonella |409231| Backend: Controllers y Seed, Frontend: Solicitudes, Equipos + Panel     Admin  |
-| Moyano, Juan | (completar) | (ej: Backend y Base de datos) |
-| Torres, Kevin | (completar) | (ej: Frontend y Documentación) |
+| Carrio, Milagros Antonella |409231| (Backend: Controllers y Seed, Frontend: Solicitudes) |
+| Moyano, Juan |94410| (Backend: Middlewares y Rutes ,Frontend: Equipos + Panel Admin) |
+| Torres, Kevin |408576| (Backend: Models y Services  ,Frontend: Autenticacion) |
 
 ## Stack
 - Backend: Node.js + Express + Sequelize + SQLite
@@ -88,4 +88,27 @@ tp_parcial_grupo07/
 ### Persistencia elegida
 Se eligió **SQLite** con **Sequelize** por su simplicidad para el entorno de desarrollo y pruebas. Permite inicializar la base de datos rápidamente sin depender de un motor externo como MySQL o PostgreSQL, facilitando la corrección entre pares.
 ### División de responsabilidades
-Para el desarrollo del trabajo, el equipo se dividió en ramas de Git separadas (`feature/auth-frontend`, `feature/solicitudes-frontend`, etc.), integrando el trabajo mediante Pull Requests. (Completar con algún detalle más si quieren).
+Para el desarrollo del trabajo, el equipo se dividió en ramas de Git separadas (`feature/auth-frontend`, `feature/solicitudes-frontend`, etc.), integrando el trabajo mediante Pull Requests.
+
+## Tecnologías de seguridad implementadas
+
+### Autenticación
+- **JWT** (`jsonwebtoken`): tokens firmados con secret vía variable de entorno, con expiración de 24h, enviados en el header `Authorization: Bearer <token>`.
+- **Middleware de verificación** (`authMiddleware.js`): valida la firma y la expiración del token en cada ruta protegida.
+
+### Hashing de contraseñas
+- **bcryptjs**: las contraseñas se almacenan hasheadas con sal de 10 rounds, tanto en el registro de usuarios como en el seed de datos de prueba. Nunca se guardan ni se devuelven en texto plano.
+
+### Control de acceso (RBAC)
+- **Middleware por roles** (`roleMiddleware.js`): control de acceso basado en 3 roles (`usuario`, `encargado`, `admin`).
+- **Validación de ownership** a nivel de controller: un usuario común solo puede ver y operar sobre sus propias solicitudes, no las de otros.
+
+### Validación de entradas
+- **Middleware propio** (`validationMiddleware.js`): valida formato de email, longitud de contraseña, campos requeridos, fechas y parámetros numéricos antes de llegar a la lógica de negocio.
+- **Sequelize ORM**: protección contra inyección SQL mediante queries parametrizadas (los valores del usuario viajan como parámetros, separados del comando SQL).
+
+### Configuración de entorno
+- **dotenv**: las variables sensibles (`JWT_SECRET`, `PORT`) se mantienen fuera del código y excluidas del repositorio mediante `.gitignore`.
+
+### CORS
+- **cors**: habilitado en `app.js` con configuración abierta, aceptable para un entorno académico.
