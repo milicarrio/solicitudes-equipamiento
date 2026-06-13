@@ -39,7 +39,7 @@ export default function EditarSolicitud() {
       await editarSolicitud(id, formData)
       navigate(`/solicitudes/${id}`)
     } catch (err) {
-      setError(err.response?.data?.message || 'Error al guardar')
+      setError(err.response?.data?.error || err.response?.data?.message || 'Error al guardar')
     } finally {
       setGuardando(false)
     }

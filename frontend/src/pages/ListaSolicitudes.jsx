@@ -43,7 +43,7 @@ export default function ListaSolicitudes() {
         setSolicitudes(data.solicitudes || [])
         setTotalPaginas(data.totalPaginas || 1)
       })
-      .catch((err) => setError(err.response?.data?.message || 'Error al cargar las solicitudes'))
+      .catch((err) => setError(err.response?.data?.error || err.response?.data?.message || 'Error al cargar las solicitudes'))
       .finally(() => setLoading(false))
   }, [estadoFiltro, categoria, desde, hasta, sortBy, order, paginaActual, limit])
 
