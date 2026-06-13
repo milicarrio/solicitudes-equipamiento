@@ -3,9 +3,11 @@
 Aplicación full stack para control de solicitudes de equipamiento.
 
 ## Integrantes
-- Carrio, Milagros Antonella  
-- Moyano, Juan 
-- Torres, Kevin 
+| Nombre | Legajo | Responsabilidad principal |
+|---|---|---|
+| Carrio, Milagros Antonella |409231| (Backend: Controllers y Seed, Frontend: Solicitudes, Esquipos + Panel     Admin ) |
+| Moyano, Juan | (completar) | (ej: Backend y Base de datos) |
+| Torres, Kevin | (completar) | (ej: Frontend y Documentación) |
 
 ## Stack
 - Backend: Node.js + Express + Sequelize + SQLite
@@ -69,3 +71,21 @@ Para correr la suite completa de pruebas unitarias y de integración (autenticac
 ## Limitaciones conocidas
 - La base de datos es SQLite en archivo local, por lo que no es apta para entornos de producción con alta concurrencia o despliegues serverless efímeros sin volúmenes persistentes.
 - La edición de fechas en solicitudes está restringida a que el estado sea estrictamente "pendiente".
+
+## Estructura del proyecto
+```text
+tp_parcial_grupo07/
+├── backend/           # API REST con Node.js + Express
+│   ├── src/           # Controladores, modelos, rutas y servicios
+│   └── tests/         # Tests automatizados (Jest + Supertest)
+├── frontend/          # SPA con React + Vite
+│   ├── src/pages/     # Vistas de la aplicación
+│   └── src/services/  # Integración con Axios
+└── README.md          # Documentación principal
+```
+
+## Decisiones técnicas
+### Persistencia elegida
+Se eligió **SQLite** con **Sequelize** por su simplicidad para el entorno de desarrollo y pruebas. Permite inicializar la base de datos rápidamente sin depender de un motor externo como MySQL o PostgreSQL, facilitando la corrección entre pares.
+### División de responsabilidades
+Para el desarrollo del trabajo, el equipo se dividió en ramas de Git separadas (`feature/auth-frontend`, `feature/solicitudes-frontend`, etc.), integrando el trabajo mediante Pull Requests. (Completar con algún detalle más si quieren).
