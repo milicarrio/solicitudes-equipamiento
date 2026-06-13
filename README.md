@@ -3,9 +3,9 @@
 Aplicación full stack para control de solicitudes de equipamiento.
 
 ## Integrantes
-- Carrio Milagros Antonella 
-- Moyano Juan 
-- Torres Kevin 
+- Carrio, Milagros Antonella  
+- Moyano, Juan 
+- Torres, Kevin 
 
 ## Stack
 - Backend: Node.js + Express + Sequelize + SQLite
