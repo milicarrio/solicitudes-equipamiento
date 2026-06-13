@@ -5,7 +5,7 @@ Aplicación full stack para control de solicitudes de equipamiento.
 ## Integrantes
 | Nombre | Legajo | Responsabilidad principal |
 |---|---|---|
-| Carrio, Milagros Antonella |409231| (Backend: Controllers y Seed, Frontend: Solicitudes, Esquipos + Panel     Admin ) |
+| Carrio, Milagros Antonella |409231| Backend: Controllers y Seed, Frontend: Solicitudes, Equipos + Panel     Admin  |
 | Moyano, Juan | (completar) | (ej: Backend y Base de datos) |
 | Torres, Kevin | (completar) | (ej: Frontend y Documentación) |
 
