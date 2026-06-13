@@ -20,7 +20,11 @@ export default function DetalleSolicitud() {
       setSolicitud(solicitudData)
       setHistorial(historialData)
     } catch (err) {
+<<<<<<< HEAD
       setError(err.response?.data?.error || err.response?.data?.message || 'Error al cargar la solicitud')
+=======
+      setError(err.response?.data?.error || err.response?.data?.message || 'Error al cargar el detalle de la solicitud')
+>>>>>>> 44c60d47677f82a56dafba1bfd77f4d05b369a99
     } finally {
       setLoading(false)
     }

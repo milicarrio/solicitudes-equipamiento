@@ -2,33 +2,70 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getSolicitudes } from '../services/solicitudesService'
 
-const ESTADOS = ['pendiente', 'aprobada', 'rechazada', 'cancelada', 'devuelta']
-const OPCIONES_LIMIT = [5, 10, 20]
+const ESTADOS    = ['pendiente', 'aprobada', 'rechazada', 'cancelada', 'devuelta']
+const CATEGORIAS = ['Audiovisual', 'Computacion', 'Audio', 'Redes']
+const OPCIONES_LIMIT  = [5, 10, 20]
+const OPCIONES_SORTBY = [
+  { value: 'id',              label: 'Por defecto'        },
+  { value: 'fechaRetiro',     label: 'Fecha de retiro'    },
+  { value: 'fechaDevolucion', label: 'Fecha de devolución'},
+  { value: 'estado',          label: 'Estado'             },
+]
+
+const FILTROS_DEFAULT = {
+  estadoFiltro: '',
+  categoria:    '',
+  desde:        '',
+  hasta:        '',
+  sortBy:       'id',
+  order:        'ASC',
+}
 
 export default function ListaSolicitudes() {
-  const [solicitudes, setSolicitudes] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
-  const [estadoFiltro, setEstadoFiltro] = useState('')
+  const [solicitudes,  setSolicitudes]  = useState([])
+  const [loading,      setLoading]      = useState(true)
+  const [error,        setError]        = useState(null)
   const [paginaActual, setPaginaActual] = useState(1)
   const [totalPaginas, setTotalPaginas] = useState(1)
-  const [limit, setLimit] = useState(10)
+  const [limit,        setLimit]        = useState(10)
+
+  const [estadoFiltro, setEstadoFiltro] = useState(FILTROS_DEFAULT.estadoFiltro)
+  const [categoria,    setCategoria]    = useState(FILTROS_DEFAULT.categoria)
+  const [desde,        setDesde]        = useState(FILTROS_DEFAULT.desde)
+  const [hasta,        setHasta]        = useState(FILTROS_DEFAULT.hasta)
+  const [sortBy,       setSortBy]       = useState(FILTROS_DEFAULT.sortBy)
+  const [order,        setOrder]        = useState(FILTROS_DEFAULT.order)
 
   useEffect(() => {
     setLoading(true)
-    getSolicitudes({ estado: estadoFiltro, page: paginaActual, limit })
+    getSolicitudes({ estado: estadoFiltro, categoria, desde, hasta, sortBy, order, page: paginaActual, limit })
       .then((data) => {
         setSolicitudes(data.solicitudes || [])
         setTotalPaginas(data.totalPaginas || 1)
       })
-      .catch((err) => setError(err.response?.data?.message || 'Error al cargar las solicitudes'))
+      .catch((err) => setError(err.response?.data?.error || err.response?.data?.message || 'Error al cargar las solicitudes'))
       .finally(() => setLoading(false))
-  }, [estadoFiltro, paginaActual, limit])
+  }, [estadoFiltro, categoria, desde, hasta, sortBy, order, paginaActual, limit])
+
+  function resetPagina() { setPaginaActual(1) }
+
+  function limpiarFiltros() {
+    setEstadoFiltro(FILTROS_DEFAULT.estadoFiltro)
+    setCategoria(FILTROS_DEFAULT.categoria)
+    setDesde(FILTROS_DEFAULT.desde)
+    setHasta(FILTROS_DEFAULT.hasta)
+    setSortBy(FILTROS_DEFAULT.sortBy)
+    setOrder(FILTROS_DEFAULT.order)
+    setPaginaActual(1)
+  }
 
   function handleLimit(e) {
     setLimit(Number(e.target.value))
     setPaginaActual(1)
   }
+
+  const hayFiltrosActivos = estadoFiltro || categoria || desde || hasta ||
+                            sortBy !== 'id' || order !== 'ASC'
 
   return (
     <main className="main-content">
@@ -40,19 +77,97 @@ export default function ListaSolicitudes() {
           </Link>
         </div>
 
+        {/* ── Barra de filtros ── */}
         <div className="filters-bar">
+          {/* Estado */}
           <div>
             <label htmlFor="estadoFiltro" className="form-label mb-1">Estado</label>
             <select
               id="estadoFiltro"
               className="form-select form-select-sm"
               value={estadoFiltro}
-              onChange={(e) => { setEstadoFiltro(e.target.value); setPaginaActual(1) }}
+              onChange={(e) => { setEstadoFiltro(e.target.value); resetPagina() }}
             >
               <option value="">Todos</option>
               {ESTADOS.map((e) => <option key={e} value={e}>{e.charAt(0).toUpperCase() + e.slice(1)}</option>)}
             </select>
           </div>
+
+          {/* Categoría */}
+          <div>
+            <label htmlFor="categoriaFiltro" className="form-label mb-1">Categoría</label>
+            <select
+              id="categoriaFiltro"
+              className="form-select form-select-sm"
+              value={categoria}
+              onChange={(e) => { setCategoria(e.target.value); resetPagina() }}
+            >
+              <option value="">Todas</option>
+              {CATEGORIAS.map((c) => <option key={c} value={c}>{c}</option>)}
+            </select>
+          </div>
+
+          {/* Fecha desde */}
+          <div>
+            <label htmlFor="desde" className="form-label mb-1">Desde</label>
+            <input
+              id="desde"
+              type="date"
+              className="form-control form-control-sm"
+              value={desde}
+              onChange={(e) => { setDesde(e.target.value); resetPagina() }}
+            />
+          </div>
+
+          {/* Fecha hasta */}
+          <div>
+            <label htmlFor="hasta" className="form-label mb-1">Hasta</label>
+            <input
+              id="hasta"
+              type="date"
+              className="form-control form-control-sm"
+              value={hasta}
+              onChange={(e) => { setHasta(e.target.value); resetPagina() }}
+            />
+          </div>
+
+          {/* Ordenar por */}
+          <div>
+            <label htmlFor="sortBy" className="form-label mb-1">Ordenar por</label>
+            <select
+              id="sortBy"
+              className="form-select form-select-sm"
+              value={sortBy}
+              onChange={(e) => { setSortBy(e.target.value); resetPagina() }}
+            >
+              {OPCIONES_SORTBY.map(({ value, label }) => (
+                <option key={value} value={value}>{label}</option>
+              ))}
+            </select>
+          </div>
+
+          {/* Dirección */}
+          <div>
+            <label htmlFor="order" className="form-label mb-1">Dirección</label>
+            <select
+              id="order"
+              className="form-select form-select-sm"
+              value={order}
+              onChange={(e) => { setOrder(e.target.value); resetPagina() }}
+            >
+              <option value="ASC">Ascendente</option>
+              <option value="DESC">Descendente</option>
+            </select>
+          </div>
+
+          {/* Limpiar */}
+          {hayFiltrosActivos && (
+            <div className="align-self-end">
+              <button className="btn btn-outline-secondary btn-sm" onClick={limpiarFiltros}>
+                Limpiar filtros
+              </button>
+            </div>
+          )}
         </div>
 
         {loading && <p className="loading-text">Cargando solicitudes...</p>}
@@ -84,9 +199,7 @@ export default function ListaSolicitudes() {
                       <td>{sol.fechaRetiro}</td>
                       <td>{sol.fechaDevolucion}</td>
                       <td>
-                        <span className={`badge-estado badge-${sol.estado}`}>
-                          {sol.estado}
-                        </span>
+                        <span className={`badge-estado badge-${sol.estado}`}>{sol.estado}</span>
                       </td>
                       <td>
                         <Link to={`/solicitudes/${sol.id}`} className="btn btn-outline-secondary btn-sm">
@@ -133,9 +246,7 @@ export default function ListaSolicitudes() {
                   value={limit}
                   onChange={handleLimit}
                 >
-                  {OPCIONES_LIMIT.map((n) => (
-                    <option key={n} value={n}>{n}</option>
-                  ))}
+                  {OPCIONES_LIMIT.map((n) => <option key={n} value={n}>{n}</option>)}
                 </select>
               </div>
             </div>

@@ -39,7 +39,7 @@ const validarRegistro = (req, res, next) => {
 
   if (!nombre || nombre.trim() === '') errores.push('El nombre es obligatorio');
   if (!email || email.trim() === '') errores.push('El email es obligatorio');
-  if (!password || password.length < 4) errores.push('La contraseña debe tener al menos 4 caracteres');
+  if (!password || password.length < 6) errores.push('La contraseña debe tener al menos 6 caracteres');
 
   if (email && !email.includes('@')) {
     errores.push('El email no tiene un formato válido');
